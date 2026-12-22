@@ -126,7 +126,7 @@ public class CustomerProfileService {
         }
 
         return customerProfileRepository
-                .findProfilesByTagIgnoreCase(tag.trim())
+                .findDistinctByTag(tag.trim())
                 .stream()
                 .map(this::convertToResponse)
                 .toList();
@@ -144,7 +144,7 @@ public class CustomerProfileService {
             String email,
             Long currentProfileId) {
 
-        customerProfileRepository.findByEmail(email)
+        customerProfileRepository.findByEmailIgnoreCase(email)
                 .ifPresent(existingProfile -> {
                     if (currentProfileId == null
                             || !existingProfile.getId()

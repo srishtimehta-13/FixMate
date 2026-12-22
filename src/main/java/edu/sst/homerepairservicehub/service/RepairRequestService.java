@@ -123,7 +123,7 @@ public class RepairRequestService {
         }
 
         return repairRequestRepository
-                .findByCategoryTagIgnoreCase(tag.trim())
+                .findDistinctByTag(tag.trim())
                 .stream()
                 .map(this::convertToResponse)
                 .toList();
@@ -134,7 +134,7 @@ public class RepairRequestService {
 
         findCustomerById(ownerId);
 
-        return repairRequestRepository.findByCustomerId(ownerId)
+        return repairRequestRepository.findByOwner_Id(ownerId)
                 .stream()
                 .map(this::convertToResponse)
                 .toList();

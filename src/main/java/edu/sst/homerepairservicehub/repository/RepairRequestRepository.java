@@ -12,16 +12,20 @@ import edu.sst.homerepairservicehub.entity.RepairRequest;
 public interface RepairRequestRepository
         extends JpaRepository<RepairRequest, Long> {
 
-    // Find repair requests belonging to a customer
-    List<RepairRequest> findByCustomerId(Long customerId);
-
-    // Search by category tag, ignoring case and avoiding duplicates
     @Query("""
         SELECT DISTINCT r
         FROM RepairRequest r
         JOIN r.categoryTags t
         WHERE LOWER(t) = LOWER(:tag)
         """)
-    List<RepairRequest> findByCategoryTagIgnoreCase(
+    List<RepairRequest> findDistinctByTag(
             @Param("tag") String tag);
+
+    @Query("""
+        SELECT r
+        FROM RepairRequest r
+        WHERE r.customer.id = :ownerId
+        """)
+    List<RepairRequest> findByOwner_Id(
+            @Param("ownerId") Long ownerId);
 }

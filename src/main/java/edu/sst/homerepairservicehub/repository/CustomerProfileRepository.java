@@ -9,16 +9,18 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import edu.sst.homerepairservicehub.entity.CustomerProfile;
+
 public interface CustomerProfileRepository
         extends JpaRepository<CustomerProfile, Long> {
 
-    Optional<CustomerProfile> findByEmail(String email);
+    Optional<CustomerProfile> findByEmailIgnoreCase(String email);
+
     @Query("""
-    SELECT DISTINCT p
-    FROM CustomerProfile p
-    JOIN p.tags t
-    WHERE LOWER(t) = LOWER(:tag)
-    """)
-List<CustomerProfile> findProfilesByTagIgnoreCase(
-        @Param("tag") String tag);
+        SELECT DISTINCT p
+        FROM CustomerProfile p
+        JOIN p.tags t
+        WHERE LOWER(t) = LOWER(:tag)
+        """)
+    List<CustomerProfile> findDistinctByTag(
+            @Param("tag") String tag);
 }

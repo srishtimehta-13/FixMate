@@ -3,13 +3,10 @@ package edu.sst.homerepairservicehub.dto;
 
 import java.util.Set;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-public class CreateRepairRequestRequest {
+public class RepairRequestPatchRequest {
 
-    @NotBlank(message = "Title is required")
     private String title;
 
     @Size(max = 2000, message = "Problem description is too long")
@@ -17,8 +14,10 @@ public class CreateRepairRequestRequest {
 
     private Set<String> categoryTags;
 
-    @NotNull(message = "Customer ID is required")
     private Long customerId;
+
+    public RepairRequestPatchRequest() {
+    }
 
     public String getTitle() {
         return title;

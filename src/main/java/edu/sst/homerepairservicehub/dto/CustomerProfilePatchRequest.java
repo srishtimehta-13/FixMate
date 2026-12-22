@@ -4,22 +4,18 @@ package edu.sst.homerepairservicehub.dto;
 import java.util.Set;
 
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public class CreateCustomerProfileRequest {
+public class CustomerProfilePatchRequest {
 
-    @NotBlank(message = "Name is required")
     private String name;
 
-    @NotBlank(message = "Email is required")
     @Email(message = "Enter a valid email address")
     private String email;
 
     @Size(max = 1000, message = "Description cannot exceed 1000 characters")
     private String description;
 
-    @NotBlank(message = "Service area is required")
     private String serviceArea;
 
     private Set<String> tags;

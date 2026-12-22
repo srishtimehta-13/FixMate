@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public class ReplaceCustomerProfileRequest {
+public class CustomerProfileCreateRequest {
 
     @NotBlank(message = "Name is required")
     private String name;

@@ -2,7 +2,6 @@
 package edu.sst.homerepairservicehub.controller;
 
 import java.util.List;
-import java.util.Map;
 import java.util.NoSuchElementException;
 
 import org.springframework.http.HttpStatus;
@@ -19,10 +18,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import edu.sst.homerepairservicehub.dto.CreateCustomerProfileRequest;
+import edu.sst.homerepairservicehub.dto.CustomerProfileCreateRequest;
+import edu.sst.homerepairservicehub.dto.CustomerProfilePatchRequest;
+import edu.sst.homerepairservicehub.dto.CustomerProfileReplaceRequest;
 import edu.sst.homerepairservicehub.dto.CustomerProfileResponse;
-import edu.sst.homerepairservicehub.dto.PatchCustomerProfileRequest;
-import edu.sst.homerepairservicehub.dto.ReplaceCustomerProfileRequest;
 import edu.sst.homerepairservicehub.service.CustomerProfileService;
 import jakarta.validation.Valid;
 
@@ -37,55 +36,53 @@ public class CustomerProfileController {
         this.customerProfileService = customerProfileService;
     }
 
-    // CREATE profile
+    // POST /api/profiles
     @PostMapping
-    public ResponseEntity<CustomerProfileResponse> createProfile(
-            @Valid @RequestBody CreateCustomerProfileRequest request) {
+    public ResponseEntity<CustomerProfileResponse> create(
+            @Valid @RequestBody CustomerProfileCreateRequest request) {
 
-        CustomerProfileResponse response =
-                customerProfileService.createProfile(request);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(customerProfileService.create(request));
     }
 
-    // GET all profiles
+    // GET /api/profiles
     @GetMapping
-    public ResponseEntity<List<CustomerProfileResponse>> getAllProfiles() {
+    public ResponseEntity<List<CustomerProfileResponse>> findAll() {
 
         return ResponseEntity.ok(
-                customerProfileService.getAllProfiles());
+                customerProfileService.findAll());
     }
 
-    // GET profile by ID
+    // GET /api/profiles/{id}
     @GetMapping("/{id}")
-    public ResponseEntity<CustomerProfileResponse> getProfileById(
+    public ResponseEntity<CustomerProfileResponse> findById(
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                customerProfileService.getProfileById(id));
+                customerProfileService.findById(id));
     }
 
-    // PUT: Replace complete profile
+    // PUT /api/profiles/{id}
     @PutMapping("/{id}")
-    public ResponseEntity<CustomerProfileResponse> replaceProfile(
+    public ResponseEntity<CustomerProfileResponse> replace(
             @PathVariable Long id,
-            @Valid @RequestBody ReplaceCustomerProfileRequest request) {
+            @Valid @RequestBody CustomerProfileReplaceRequest request) {
 
         return ResponseEntity.ok(
-                customerProfileService.replaceProfile(id, request));
+                customerProfileService.replace(id, request));
     }
 
-    // PATCH: Update selected fields
+    // PATCH /api/profiles/{id}
     @PatchMapping("/{id}")
-    public ResponseEntity<CustomerProfileResponse> patchProfile(
+    public ResponseEntity<CustomerProfileResponse> patch(
             @PathVariable Long id,
-            @Valid @RequestBody PatchCustomerProfileRequest request) {
+            @Valid @RequestBody CustomerProfilePatchRequest request) {
 
         return ResponseEntity.ok(
-                customerProfileService.patchProfile(id, request));
+                customerProfileService.patch(id, request));
     }
 
-    // SEARCH profiles by complete tag
+    // GET /api/profiles/search?tag=...
     @GetMapping("/search")
     public ResponseEntity<List<CustomerProfileResponse>> searchByTag(
             @RequestParam String tag) {
@@ -94,46 +91,46 @@ public class CustomerProfileController {
                 customerProfileService.searchByTag(tag));
     }
 
-    // Handle missing profiles
+    // Handle missing profile -> 404
     @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<Map<String, String>> handleNotFound(
+    public ResponseEntity<String> handleNotFound(
             NoSuchElementException exception) {
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of("error", exception.getMessage()));
+                .body(exception.getMessage());
     }
 
-    // Handle duplicate emails
+    // Handle duplicate email -> 409
     @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<Map<String, String>> handleConflict(
+    public ResponseEntity<String> handleConflict(
             IllegalStateException exception) {
 
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("error", exception.getMessage()));
+                .body(exception.getMessage());
     }
 
-    // Handle invalid input
+    // Handle invalid input -> 400
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> handleBadRequest(
+    public ResponseEntity<String> handleBadRequest(
             IllegalArgumentException exception) {
 
         return ResponseEntity.badRequest()
-                .body(Map.of("error", exception.getMessage()));
+                .body(exception.getMessage());
     }
 
-    // Handle DTO validation failures
+    // Handle DTO validation errors -> 400
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> handleValidationErrors(
+    public ResponseEntity<String> handleValidationErrors(
             MethodArgumentNotValidException exception) {
 
         String message = exception.getBindingResult()
                 .getFieldErrors()
                 .stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .map(error -> error.getField() + ": "
+                        + error.getDefaultMessage())
                 .findFirst()
                 .orElse("Invalid request");
 
-        return ResponseEntity.badRequest()
-                .body(Map.of("error", message));
+        return ResponseEntity.badRequest().body(message);
     }
 }
